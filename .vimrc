@@ -276,6 +276,7 @@ Plug 'junegunn/fzf.vim'
 Plug 'hashivim/vim-terraform'
 Plug 'github/copilot.vim'
 Plug 'TysonAndre/php-vim-syntax'
+Plug 'tpope/vim-fugitive'
 
 call plug#end()
 
