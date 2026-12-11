@@ -292,9 +292,9 @@ let g:ale_linters = {
 \  'less': ['prettier']
 \}
 let g:ale_fixers = {
-\  'javascript': ['eslint', 'prettier'],
-\  'typescript': ['eslint', 'prettier'],
-\  'css': ['prettier', 'prettier'],
+\  'javascript': ['eslint'],
+\  'typescript': ['eslint'],
+\  'css': ['prettier'],
 \  'less': ['prettier'],
 \   '*': ['remove_trailing_lines', 'trim_whitespace'],
 \}
