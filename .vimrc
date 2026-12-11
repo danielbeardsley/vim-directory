@@ -127,10 +127,16 @@ nnoremap <C-s> :w<CR>
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Highlighting
 
-syntax enable
-" This should automatically be determined from the terminal type...
-set t_Co=16
-colorscheme solarized
+set t_Co=256
+" Enable 24-bit True Color support
+if (has("termguicolors"))
+  set termguicolors
+endif
+
+if !has('gui_running') && &term =~ '^\%(screen\|tmux\)'
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+endif
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Syntastic options : https://github.com/scrooloose/syntastic/
@@ -197,7 +203,7 @@ nnoremap <leader><C-l> :set background=light<CR>
 
 "==========================================
 " vim-powerline: https://github.com/Lokaltog/vim-powerline
-let g:Powerline_theme="solarized"
+" let g:Powerline_theme="solarized"
 let g:Powerline_symbols="compatible"
 " show status line even where there is only one window
 set laststatus=2
@@ -265,7 +271,11 @@ autocmd QuickFixCmdPost *grep* cwindow
 call plug#begin('~/.vim/plugged')
 
 Plug 'leafgarland/typescript-vim'
-Plug 'Quramy/tsuquyomi'
+" TypeScript intelligence via Neovim's built-in LSP.
+" v1.8.0 is the last nvim-lspconfig release that supports Neovim 0.9.
+if has('nvim')
+  Plug 'neovim/nvim-lspconfig', { 'tag': 'v1.8.0' }
+endif
 Plug 'peitalin/vim-jsx-typescript'
 Plug 'pangloss/vim-javascript'
 Plug 'maxmellon/vim-jsx-pretty'
@@ -274,20 +284,27 @@ Plug 'styled-components/vim-styled-components', { 'branch': 'main' }
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'hashivim/vim-terraform'
-Plug 'github/copilot.vim'
 Plug 'TysonAndre/php-vim-syntax'
 Plug 'tpope/vim-fugitive'
+" Plug 'altercation/vim-colors-solarized'
+Plug 'lifepillar/vim-solarized8'
 
 call plug#end()
+
+syntax enable
+colorscheme solarized8
 
 " set filetypes as typescriptreact
 autocmd BufNewFile,BufRead *.tsx,*.jsx,*.js set filetype=typescriptreact
 autocmd BufNewFile,BufRead *.js set filetype=typescript
 
+" typescriptreact is listed so ALE uses eslint only; its default tsserver
+" linter would duplicate the diagnostics from the LSP client below.
 let g:ale_linters = {
 \  'php': ['phpcs', 'psalm'],
 \  'javascript': ['eslint'],
 \  'typescript': ['eslint'],
+\  'typescriptreact': ['eslint'],
 \  'css': ['prettier'],
 \  'less': ['prettier']
 \}
@@ -302,21 +319,8 @@ let g:ale_fix_on_save = 1
 
 let g:terraform_fmt_on_save=1
 
+if has('nvim')
+  source ~/.vim/nvim-lsp.vim
+endif
+
 let g:psalm_langserver_options = "--threads=2"
-
-""""""""""""""""""""""""""""
-" Copilot settings
-let g:copilot_filetypes = {
-    \ 'php': v:true,
-    \ 'javascript': v:true,
-    \ 'javascriptreact': v:true,
-    \ 'typescript': v:true,
-    \ 'typescriptreact': v:true
-    \ }
-
-" Disable Copilot for large files
-autocmd BufReadPre *
-    \ let f=getfsize(expand("<afile>"))
-    \ | if f > 100000 || f == -2
-    \ | let b:copilot_enabled = v:false
-    \ | endif
